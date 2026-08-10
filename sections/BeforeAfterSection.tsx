@@ -1,0 +1,178 @@
+"use client";
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function BeforeAfterSection() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [sliderPos, setSliderPos] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        sectionRef.current,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 1,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 80%',
+          },
+        }
+      );
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
+  const handleMove = (clientX: number) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    setSliderPos(Math.max(0, Math.min(100, x)));
+  };
+
+  const handleMouseDown = () => setIsDragging(true);
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging) handleMove(e.clientX);
+  };
+  const handleTouchMove = (e: React.TouchEvent) => {
+    handleMove(e.touches[0].clientX);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      const handleUp = () => setIsDragging(false);
+      window.addEventListener('mouseup', handleUp);
+      window.addEventListener('touchend', handleUp);
+      return () => {
+        window.removeEventListener('mouseup', handleUp);
+        window.removeEventListener('touchend', handleUp);
+      };
+    }
+  }, [isDragging]);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative w-full py-24 md:py-32 bg-void overflow-hidden"
+    >
+      {/* Header */}
+      <div className="px-6 md:px-12 mb-12">
+        <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid/50 block mb-3">
+          The Results
+        </span>
+        <h2 className="font-display text-4xl md:text-6xl font-black text-clinical tracking-tight">
+          BEFORE <span className="text-acid">&</span> AFTER
+        </h2>
+      </div>
+
+      {/* Comparison slider */}
+      <div
+        ref={containerRef}
+        className="relative w-full max-w-6xl mx-auto px-6 md:px-12 aspect-[16/9] cursor-ew-resize select-none"
+        onMouseMove={handleMouseMove}
+        onMouseDown={handleMouseDown}
+        onTouchMove={handleTouchMove}
+        onTouchStart={() => setIsDragging(true)}
+        data-cursor-hover
+      >
+        {/* After image (full width) */}
+        <div className="absolute inset-0 rounded-sm overflow-hidden">
+          <img
+            src="/images/after-paint.jpg"
+            alt="After restoration"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute top-4 right-4 px-3 py-1.5 bg-acid/90 text-void font-tech text-[10px] tracking-[0.2em] uppercase font-bold">
+            AFTER
+          </div>
+        </div>
+
+        {/* Before image (clipped) */}
+        <div
+          className="absolute inset-0 rounded-sm overflow-hidden"
+          style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+        >
+          <img
+            src="/images/before-paint.jpg"
+            alt="Before restoration"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute top-4 left-4 px-3 py-1.5 bg-void/90 text-clinical font-tech text-[10px] tracking-[0.2em] uppercase border border-clinical/20">
+            BEFORE
+          </div>
+        </div>
+
+        {/* Slider line */}
+        <div
+          className="absolute top-0 bottom-0 w-[2px] bg-acid z-10"
+          style={{ left: `${sliderPos}%`, transform: 'translateX(-50%)' }}
+        >
+          {/* Handle */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-acid flex items-center justify-center"
+            style={{
+              boxShadow: '0 0 20px rgba(200, 255, 46, 0.5), 0 0 40px rgba(200, 255, 46, 0.2)',
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-void">
+              <path d="M5 4L2 8L5 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M11 4L14 8L11 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+
+          {/* Neon glow */}
+          <div
+            className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-6"
+            style={{
+              background: 'linear-gradient(180deg, transparent, rgba(200, 255, 46, 0.3), transparent)',
+              filter: 'blur(4px)',
+            }}
+          />
+        </div>
+
+        {/* Overlay text */}
+        <div className="absolute bottom-6 left-6 right-6 flex justify-between items-end pointer-events-none z-20">
+          <div>
+            <span className="font-tech text-[9px] tracking-[0.3em] uppercase text-clinical/40 block mb-1">
+              Service
+            </span>
+            <span className="font-display text-sm text-clinical/80">
+              Paint Correction
+            </span>
+          </div>
+          <div className="text-right">
+            <span className="font-tech text-[9px] tracking-[0.3em] uppercase text-clinical/40 block mb-1">
+              Stages
+            </span>
+            <span className="font-display text-sm text-acid">
+              12-Step Process
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats row */}
+      <div className="max-w-6xl mx-auto px-6 md:px-12 mt-12 grid grid-cols-3 gap-6">
+        {[
+          { value: '99%', label: 'Clarity Restored' },
+          { value: '12', label: 'Stage Process' },
+          { value: '5yr', label: 'Protection Warranty' },
+        ].map((stat) => (
+          <div key={stat.label} className="text-center py-6 border border-tech/30 bg-tech/10">
+            <span className="font-display text-2xl md:text-4xl font-black text-acid block mb-1">
+              {stat.value}
+            </span>
+            <span className="font-tech text-[9px] tracking-[0.2em] uppercase text-clinical/40">
+              {stat.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
