@@ -2,10 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useSiteSettings } from '@/components/SanitySiteProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function BeforeAfterSection() {
+  const { settings } = useSiteSettings();
   const sectionRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [sliderPos, setSliderPos] = useState(50);
@@ -59,10 +61,10 @@ export default function BeforeAfterSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full py-24 md:py-32 bg-void overflow-hidden"
+      className="relative w-full py-12 md:py-16 bg-void overflow-hidden"
     >
       {/* Header */}
-      <div className="px-6 md:px-12 mb-12">
+      <div className="px-6 md:px-12 mb-8">
         <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid/50 block mb-3">
           The Results
         </span>
@@ -82,12 +84,18 @@ export default function BeforeAfterSection() {
         data-cursor-hover
       >
         {/* After image (full width) */}
-        <div className="absolute inset-0 rounded-sm overflow-hidden">
-          <img
-            src="/images/after-paint.jpg"
-            alt="After restoration"
-            className="w-full h-full object-cover"
-          />
+        <div className="absolute inset-0 rounded-sm overflow-hidden bg-tech/20 border border-clinical/10">
+          {settings?.afterImageUrl ? (
+            <img
+              src={settings.afterImageUrl}
+              alt="After restoration"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center font-tech text-xs uppercase tracking-widest text-clinical/30">
+              After Image (Upload in Sanity Studio)
+            </div>
+          )}
           <div className="absolute top-4 right-4 px-3 py-1.5 bg-acid/90 text-void font-tech text-[10px] tracking-[0.2em] uppercase font-bold">
             AFTER
           </div>
@@ -95,14 +103,20 @@ export default function BeforeAfterSection() {
 
         {/* Before image (clipped) */}
         <div
-          className="absolute inset-0 rounded-sm overflow-hidden"
+          className="absolute inset-0 rounded-sm overflow-hidden bg-void/90 border border-clinical/10"
           style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
         >
-          <img
-            src="/images/before-paint.jpg"
-            alt="Before restoration"
-            className="w-full h-full object-cover"
-          />
+          {settings?.beforeImageUrl ? (
+            <img
+              src={settings.beforeImageUrl}
+              alt="Before restoration"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center font-tech text-xs uppercase tracking-widest text-clinical/30">
+              Before Image (Upload in Sanity Studio)
+            </div>
+          )}
           <div className="absolute top-4 left-4 px-3 py-1.5 bg-void/90 text-clinical font-tech text-[10px] tracking-[0.2em] uppercase border border-clinical/20">
             BEFORE
           </div>
@@ -142,7 +156,7 @@ export default function BeforeAfterSection() {
               Service
             </span>
             <span className="font-display text-sm text-clinical/80">
-              Paint Correction
+              {settings?.beforeAfterService || 'Paint Correction'}
             </span>
           </div>
           <div className="text-right">
@@ -150,14 +164,14 @@ export default function BeforeAfterSection() {
               Stages
             </span>
             <span className="font-display text-sm text-acid">
-              12-Step Process
+              {settings?.beforeAfterStages || '12-Step Process'}
             </span>
           </div>
         </div>
       </div>
 
       {/* Stats row */}
-      <div className="max-w-6xl mx-auto px-6 md:px-12 mt-12 grid grid-cols-3 gap-6">
+      <div className="max-w-6xl mx-auto px-6 md:px-12 mt-8 md:mt-10 grid grid-cols-3 gap-6">
         {[
           { value: '99%', label: 'Clarity Restored' },
           { value: '12', label: 'Stage Process' },

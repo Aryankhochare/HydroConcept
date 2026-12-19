@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { useSiteSettings } from './SanitySiteProvider';
 
 interface LoaderProps {
   onComplete: () => void;
 }
 
 export default function Loader({ onComplete }: LoaderProps) {
+  const { settings } = useSiteSettings();
   const containerRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLImageElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
@@ -124,8 +126,8 @@ export default function Loader({ onComplete }: LoaderProps) {
       ref={containerRef}
       className="fixed inset-0 z-[10000] bg-void flex flex-col items-center justify-center"
     >
-      {/* Scan line effect */}
-      <div className="scan-line" />
+
+
 
       {/* Floating particles */}
       <div ref={particlesRef} className="absolute inset-0 overflow-hidden pointer-events-none" />
@@ -144,12 +146,24 @@ export default function Loader({ onComplete }: LoaderProps) {
               animation: 'pulse 2s ease-in-out infinite',
             }}
           />
-          <img
+          <div
             ref={logoRef}
-            src="/images/logo.png"
-            alt="HYDRO CONCEPT"
-            className="w-40 h-40 md:w-56 md:h-56 object-contain relative z-10 opacity-0"
-          />
+            className="w-40 h-40 md:w-56 md:h-56 relative z-10 opacity-0 flex items-center justify-center"
+          >
+            {settings?.brandLogoUrl ? (
+              <img
+                src={settings.brandLogoUrl}
+                alt={settings.siteTitle || 'HYDRO CONCEPT'}
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <div className="w-28 h-28 md:w-36 md:h-36 rounded-2xl border border-acid/40 bg-void/80 flex items-center justify-center shadow-neon">
+                <span className="font-display text-4xl md:text-5xl font-black tracking-tight text-acid">
+                  HC
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Tagline */}

@@ -1,21 +1,29 @@
 "use client";
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import FluidBackground from '../components/FluidBackground';
+import { useSiteSettings } from '../components/SanitySiteProvider';
 
 interface HeroSectionProps {
   onNavigate: (id: string) => void;
+  isLoaded?: boolean;
 }
 
-export default function HeroSection({ onNavigate }: HeroSectionProps) {
+export default function HeroSection({ onNavigate, isLoaded = true }: HeroSectionProps) {
+  const { settings } = useSiteSettings();
   const sectionRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const subtitleRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    const tl = gsap.timeline({ delay: 4.2 });
+    if (!isLoaded) return;
+
+    const tl = gsap.timeline({ delay: 0.1 });
 
     // Badge animation
     tl.fromTo(
@@ -33,7 +41,7 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
           y: '0%',
           duration: 1.2,
           ease: 'power3.out',
-          stagger: 0.04,
+          stagger: 0.03,
         },
         '-=0.4'
       );
@@ -56,9 +64,10 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
     );
 
     return () => { tl.kill(); };
-  }, []);
+  }, [isLoaded]);
 
-  const titleText = 'HYDRO';
+  const hydroText = 'HYDRO';
+  const conceptText = 'CONCEPT';
 
   return (
     <section
@@ -67,7 +76,20 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
       className="relative w-full h-screen overflow-hidden flex items-center justify-center"
     >
       {/* Fluid Background */}
-      <FluidBackground />
+      {mounted && <FluidBackground />}
+
+      {/* Optional Sanity Hero Video */}
+      {settings?.heroVideoUrl && (
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none z-[0]"
+        >
+          <source src={settings.heroVideoUrl} />
+        </video>
+      )}
 
       {/* Hex overlay */}
       <div className="absolute inset-0 hexagon-bg opacity-10 pointer-events-none z-[1]" />
@@ -86,28 +108,51 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
 
         {/* Main Title */}
-        <div ref={titleRef} className="mb-6">
-          <h1 className="font-display text-[80px] sm:text-[100px] md:text-[140px] lg:text-[180px] font-black tracking-[-0.02em] leading-[0.9]">
-            {titleText.split('').map((char, i) => (
-              <span key={i} className="char-wrap">
-                <span
-                  className="char-inner text-clinical"
-                  style={{
-                    textShadow: '0 0 40px rgba(200, 255, 46, 0.3), 0 0 80px rgba(200, 255, 46, 0.1)',
-                  }}
-                >
-                  {char}
+        <div ref={titleRef} className="mb-6 relative flex flex-col items-center">
+          {/* Ambient backlight glow behind CONCEPT as seen in mockup */}
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-3xl h-[85%] rounded-full bg-gradient-to-r from-purple-600/35 via-purple-500/40 to-acid/20 blur-[85px] pointer-events-none -z-10"
+            aria-hidden="true"
+          />
+
+          <h1 className="font-display text-[56px] sm:text-[84px] md:text-[116px] lg:text-[150px] font-black tracking-[-0.03em] leading-[0.88] text-center select-none">
+            {/* HYDRO (in white) */}
+            <div className="block">
+              {hydroText.split('').map((char, i) => (
+                <span key={i} className="char-wrap">
+                  <span
+                    className="char-inner text-clinical"
+                    style={{
+                      textShadow: '0 0 40px rgba(200, 255, 46, 0.3), 0 0 80px rgba(200, 255, 46, 0.1)',
+                    }}
+                  >
+                    {char}
+                  </span>
                 </span>
-              </span>
-            ))}
+              ))}
+            </div>
+
+            {/* CONCEPT (in black, same big size as HYDRO with ambient backlight halo) */}
+            <div className="relative block mt-1 sm:mt-2">
+              <div
+                className="absolute -inset-x-8 inset-y-0 rounded-full bg-purple-600/30 blur-[50px] pointer-events-none -z-10"
+                aria-hidden="true"
+              />
+              {conceptText.split('').map((char, i) => (
+                <span key={i} className="char-wrap">
+                  <span
+                    className="char-inner text-void"
+                    style={{
+                      textShadow:
+                        '0 0 25px rgba(168, 85, 247, 0.7), 0 0 50px rgba(147, 51, 234, 0.5), 0 0 80px rgba(200, 255, 46, 0.25)',
+                    }}
+                  >
+                    {char}
+                  </span>
+                </span>
+              ))}
+            </div>
           </h1>
-          <div className="flex items-center justify-center gap-4 mt-2">
-            <div className="w-16 h-[1px] bg-gradient-to-r from-transparent to-acid/50" />
-            <span className="font-tech text-xs tracking-[0.5em] uppercase text-acid/60">
-              CONCEPT
-            </span>
-            <div className="w-16 h-[1px] bg-gradient-to-l from-transparent to-acid/50" />
-          </div>
         </div>
 
         {/* Subtitle */}
@@ -136,33 +181,11 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10">
-        <span className="font-tech text-[9px] tracking-[0.3em] uppercase text-clinical/30">
-          Scroll
-        </span>
-        <div className="w-[1px] h-8 bg-gradient-to-b from-acid/50 to-transparent relative overflow-hidden">
-          <div
-            className="absolute top-0 left-0 w-full h-2 bg-acid"
-            style={{
-              animation: 'scrollIndicator 2s ease-in-out infinite',
-            }}
-          />
-        </div>
-      </div>
-
       {/* Corner frames */}
       <div className="absolute top-20 left-6 w-16 h-16 border-l border-t border-acid/10 z-10 pointer-events-none" />
       <div className="absolute top-20 right-6 w-16 h-16 border-r border-t border-acid/10 z-10 pointer-events-none" />
       <div className="absolute bottom-20 left-6 w-16 h-16 border-l border-b border-acid/10 z-10 pointer-events-none" />
       <div className="absolute bottom-20 right-6 w-16 h-16 border-r border-b border-acid/10 z-10 pointer-events-none" />
-
-      <style>{`
-        @keyframes scrollIndicator {
-          0% { transform: translateY(-100%); }
-          100% { transform: translateY(400%); }
-        }
-      `}</style>
     </section>
   );
 }

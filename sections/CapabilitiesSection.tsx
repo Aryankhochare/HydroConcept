@@ -68,10 +68,10 @@ export default function CapabilitiesSection() {
     <section
       id="capabilities"
       ref={sectionRef}
-      className="relative w-full py-24 md:py-40 bg-void overflow-hidden"
+      className="relative w-full pt-10 md:pt-14 pb-10 md:pb-14 bg-void overflow-hidden"
     >
       {/* Header */}
-      <div ref={headerRef} className="px-6 md:px-12 mb-20 opacity-0">
+      <div ref={headerRef} className="px-6 md:px-12 mb-10 md:mb-12 opacity-0">
         <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid/50 block mb-3">
           Technical Specs
         </span>
@@ -115,7 +115,7 @@ export default function CapabilitiesSection() {
       </div>
 
       {/* Marquee */}
-      <div className="mt-24 overflow-hidden border-y border-tech/20 py-4">
+      <div className="mt-12 md:mt-16 overflow-hidden border-y border-tech/20 py-4">
         <div className="marquee-track whitespace-nowrap">
           {Array.from({ length: 8 }).map((_, i) => (
             <span

@@ -1,110 +1,72 @@
-"use client";
+import type { Metadata } from 'next';
+import HomeClient from './HomeClient';
+import { JsonLd } from '@/components/JsonLd';
+import { getSiteSettings } from '@/sanity/lib/fetchers';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Loader from '@/components/Loader';
-import Navigation from '@/components/Navigation';
-import HeroSection from '@/sections/HeroSection';
-import ManifestoSection from '@/sections/ManifestoSection';
-import ServicesSection from '@/sections/ServicesSection';
-import BeforeAfterSection from '@/sections/BeforeAfterSection';
-import TransformationsSection from '@/sections/TransformationsSection';
-import CapabilitiesSection from '@/sections/CapabilitiesSection';
-import ContactSection from '@/sections/ContactSection';
-import Footer from '@/sections/Footer';
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const ogImage = settings?.workshopLandscapeUrl || settings?.studioFacilityUrl;
 
-// Register GSAP ScrollTrigger on client side
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
+  return {
+    title: {
+      absolute: 'HYDRO CONCEPT | Hydro Dipping, PPF & Ceramic Studio',
+    },
+    description:
+      'Cleanroom automotive styling & protection studio in Dombivli, Maharashtra. Hydro dipping, 9H ceramic coating, self-healing PPF, custom paint & 3D studio.',
+    alternates: {
+      canonical: '/',
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      url: SITE_URL,
+      siteName: SITE_NAME,
+      title: 'HYDRO CONCEPT | Hydro Dipping, PPF & Ceramic Studio',
+      description:
+        'Cleanroom automotive styling & protection studio in Dombivli, Maharashtra. Hydro dipping, 9H ceramic coating, self-healing PPF, custom paint & 3D studio.',
+      ...(ogImage
+        ? {
+            images: [
+              {
+                url: ogImage,
+                width: 1200,
+                height: 630,
+                alt: 'HYDRO CONCEPT Automotive Styling & Protection Studio',
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: ogImage ? 'summary_large_image' : 'summary',
+      title: 'HYDRO CONCEPT | Hydro Dipping, PPF & Ceramic Studio',
+      description:
+        'Cleanroom automotive styling & protection studio in Dombivli, Maharashtra. Hydro dipping, 9H ceramic coating, self-healing PPF & custom paint.',
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
+  };
 }
 
-export default function Home() {
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-
-  const handleLoaderComplete = useCallback(() => {
-    setLoading(false);
-    // Refresh ScrollTrigger after loader finishes
-    setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 100);
-  }, []);
-
-  const handleNavigate = useCallback(
-    (id: string) => {
-      if (id === 'about') {
-        router.push('/about');
-        return;
-      }
-
-      if (id === 'hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      const target = document.getElementById(id);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    [router]
-  );
-
-  // Smooth scroll to hash on load if navigating back from /about
-  useEffect(() => {
-    if (!loading) {
-      const hash = window.location.hash;
-      if (hash) {
-        const id = hash.replace('#', '');
-        const target = document.getElementById(id);
-        if (target) {
-          setTimeout(() => {
-            target.scrollIntoView({ behavior: 'smooth' });
-          }, 300);
-        }
-      }
-    }
-  }, [loading]);
-
-  useEffect(() => {
-    // Handle anchor links
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest('a[href^="#"]');
-      if (anchor) {
-        e.preventDefault();
-        const id = anchor.getAttribute('href')?.slice(1);
-        if (id) handleNavigate(id);
-      }
-    };
-
-    document.addEventListener('click', handleAnchorClick);
-    return () => document.removeEventListener('click', handleAnchorClick);
-  }, [handleNavigate]);
-
+export default function HomePage() {
   return (
     <>
-      {/* Loader */}
-      {loading && <Loader onComplete={handleLoaderComplete} />}
-
-      {/* Navigation */}
-      {!loading && <Navigation onNavigate={handleNavigate} />}
-
-      {/* Main Content */}
-      <div className={`transition-opacity duration-500 ${loading ? 'opacity-0' : 'opacity-100'}`}>
-        <main key="home">
-          <HeroSection onNavigate={handleNavigate} />
-          <ManifestoSection />
-          <ServicesSection />
-          <BeforeAfterSection />
-          <TransformationsSection />
-          <CapabilitiesSection />
-          <ContactSection />
-          <Footer />
-        </main>
-      </div>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'HYDRO CONCEPT | Automotive Styling, Hydro Dipping, PPF & Ceramic Studio',
+          url: SITE_URL,
+          about: {
+            '@id': `${SITE_URL}/#organization`,
+          },
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['h1', '#services', '#contact'],
+          },
+        }}
+      />
+      <HomeClient />
     </>
   );
 }

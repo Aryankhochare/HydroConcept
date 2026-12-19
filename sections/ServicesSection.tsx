@@ -1,69 +1,14 @@
 "use client";
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getServices, ServiceItemData } from '@/sanity/lib/fetchers';
+import { FALLBACK_SERVICES } from '@/lib/studio-fallbacks';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface ServiceCard {
-  title: string;
-  code: string;
-  image: string;
-  description: string;
-}
-
-const services: ServiceCard[] = [
-  {
-    title: 'Hydro Dipping',
-    code: 'SYS.01',
-    image: '/images/service-hydro.jpg',
-    description: 'Water transfer printing for intricate patterns on any surface',
-  },
-  {
-    title: 'Ceramic Coating',
-    code: 'SYS.02',
-    image: '/images/service-ceramic.jpg',
-    description: 'Nano-ceramic protection with 9H hardness rating',
-  },
-  {
-    title: 'Paint Protection',
-    code: 'SYS.03',
-    image: '/images/service-paint.jpg',
-    description: 'Self-healing PPF for ultimate paint preservation',
-  },
-  {
-    title: 'Alloy Restoration',
-    code: 'SYS.04',
-    image: '/images/service-alloy.jpg',
-    description: 'Complete wheel refurbishment and powder coating',
-  },
-  {
-    title: 'Car Detailing',
-    code: 'SYS.05',
-    image: '/images/service-detailing.jpg',
-    description: 'Multi-stage paint correction and gloss enhancement',
-  },
-  {
-    title: 'Bike Painting',
-    code: 'SYS.06',
-    image: '/images/service-bike.jpg',
-    description: 'Custom motorcycle paint jobs and hydro dipping',
-  },
-  {
-    title: 'Helmet Custom',
-    code: 'SYS.07',
-    image: '/images/service-helmet.jpg',
-    description: 'Personalized helmet designs with premium finishes',
-  },
-  {
-    title: 'Interior Detail',
-    code: 'SYS.08',
-    image: '/images/studio.jpg',
-    description: 'Deep interior cleaning and leather conditioning',
-  },
-];
-
-function TiltCard({ service, index }: { service: ServiceCard; index: number }) {
+function TiltCard({ service, index }: { service: ServiceItemData; index: number }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -116,6 +61,9 @@ function TiltCard({ service, index }: { service: ServiceCard; index: number }) {
     };
   }, []);
 
+  const title = service.shortTitle || service.name;
+  const description = service.shortDescription || service.tagline || '';
+
   return (
     <div
       ref={cardRef}
@@ -130,23 +78,40 @@ function TiltCard({ service, index }: { service: ServiceCard; index: number }) {
       <div className="relative overflow-hidden border border-tech bg-void/80 backdrop-blur-sm">
         {/* Corner codes */}
         <span className="absolute top-3 left-3 font-tech text-[9px] tracking-[0.2em] text-acid/40 z-10">
-          {service.code}
+          {service.code || `SYS.0${index + 1}`}
         </span>
         <span className="absolute top-3 right-3 font-tech text-[9px] tracking-[0.2em] text-acid/40 z-10">
           H20.TRANSFER
         </span>
 
-        {/* Image */}
-        <div className="relative h-[240px] md:h-[280px] overflow-hidden">
-          <img
-            src={service.image}
-            alt={service.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
+        {/* Media */}
+        <div className="relative h-[240px] md:h-[280px] overflow-hidden bg-tech/30">
+          {service.showcaseVideoUrl ? (
+            <video
+              src={service.showcaseVideoUrl}
+              poster={service.heroImageUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+          ) : service.heroImageUrl ? (
+            <img
+              src={service.heroImageUrl}
+              alt={title}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center font-tech text-[10px] tracking-[0.2em] uppercase text-clinical/30">
+              {title}
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent" />
-          
+
           {/* Neon border glow on hover */}
-          <div className="absolute inset-0 border border-acid/0 group-hover:border-acid/40 transition-all duration-500"
+          <div
+            className="absolute inset-0 border border-acid/0 group-hover:border-acid/40 transition-all duration-500"
             style={{
               boxShadow: 'inset 0 0 30px rgba(200, 255, 46, 0)',
             }}
@@ -156,10 +121,10 @@ function TiltCard({ service, index }: { service: ServiceCard; index: number }) {
         {/* Content */}
         <div className="p-5 relative">
           <h3 className="font-display text-lg font-bold tracking-wide text-clinical group-hover:text-acid transition-colors duration-300 mb-2">
-            {service.title}
+            {title}
           </h3>
           <p className="font-body text-xs text-clinical/50 leading-relaxed">
-            {service.description}
+            {description}
           </p>
 
           {/* Animated line */}
@@ -177,14 +142,32 @@ function TiltCard({ service, index }: { service: ServiceCard; index: number }) {
 }
 
 export default function ServicesSection() {
+  const [services, setServices] = useState<ServiceItemData[]>(() =>
+    FALLBACK_SERVICES.filter((s) => s.showOnHome !== false)
+  );
+  const [loading, setLoading] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const data = await getServices();
+      if (!cancelled) {
+        setServices(data.filter((s) => s.showOnHome !== false));
+        setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const ctx = gsap.context(() => {
-      // Header animation
       gsap.fromTo(
         headerRef.current,
         { opacity: 0, y: 50 },
@@ -207,7 +190,6 @@ export default function ServicesSection() {
     let targetScrollLeft = wrapper.scrollLeft;
 
     const handleWheel = (e: WheelEvent) => {
-      // If the scroll is mostly horizontal (e.g. from trackpad horizontal swipe), let native handle it
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         return;
       }
@@ -216,7 +198,6 @@ export default function ServicesSection() {
       let newScroll = targetScrollLeft + e.deltaY;
       newScroll = Math.max(0, Math.min(newScroll, maxScroll));
 
-      // Prevent page vertical scroll and animate horizontally only if there's remaining room to scroll
       if (
         (e.deltaY > 0 && targetScrollLeft < maxScroll) ||
         (e.deltaY < 0 && targetScrollLeft > 0)
@@ -235,7 +216,6 @@ export default function ServicesSection() {
     };
 
     const handleScroll = () => {
-      // Sync scroll target when user scrolls natively (e.g. trackpad, scrollbar drag)
       if (!gsap.isTweening(wrapper)) {
         targetScrollLeft = wrapper.scrollLeft;
       }
@@ -294,32 +274,44 @@ export default function ServicesSection() {
           className="flex items-center gap-6 pl-6 md:pl-12 pt-48 pb-20"
           style={{ width: 'max-content' }}
         >
-          {services.map((service, i) => (
-            <TiltCard key={service.code} service={service} index={i} />
-          ))}
-          
+          {loading ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex-shrink-0 w-[320px] md:w-[380px] h-[380px] border border-tech/20 bg-void/10 animate-pulse"
+              />
+            ))
+          ) : (
+            services.map((service, i) => (
+              <TiltCard key={service._id || service.slug} service={service} index={i} />
+            ))
+          )}
+
           {/* End card */}
           <div className="flex-shrink-0 w-[280px] md:w-[340px] h-[380px] md:h-[420px] flex flex-col items-center justify-center border border-tech/30 bg-void/5 mr-12">
             <span className="font-display text-3xl md:text-4xl font-black text-void/10 mb-4">
-              14+
+              {services.length > 0 ? `${services.length}+` : '14+'}
             </span>
             <span className="font-tech text-xs tracking-[0.3em] uppercase text-tech/50 mb-6">
               Services Available
             </span>
-            <button
+            <Link
+              href="/services"
               className="liquid-fill-btn px-6 py-3 rounded-pill border border-void/30 text-void font-tech text-xs tracking-[0.15em] uppercase"
               data-cursor-hover
             >
               View All
-            </button>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* Background grid */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.03]"
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.03]"
         style={{
-          backgroundImage: 'linear-gradient(#1A1A1A 1px, transparent 1px), linear-gradient(90deg, #1A1A1A 1px, transparent 1px)',
+          backgroundImage:
+            'linear-gradient(#1A1A1A 1px, transparent 1px), linear-gradient(90deg, #1A1A1A 1px, transparent 1px)',
           backgroundSize: '60px 60px',
         }}
       />
