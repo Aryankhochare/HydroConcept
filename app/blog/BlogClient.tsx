@@ -46,7 +46,7 @@ export default function BlogPage() {
       <Navigation onNavigate={handleNavigate} />
 
       <main className="flex-1 w-full pt-28 pb-20">
-        <div className="max-w-6xl mx-auto px-6 md:px-12">
+        <div className="w-full px-6 md:px-12">
           {/* Header */}
           <div className="mb-12">
             <div className="flex items-center gap-2 mb-3">

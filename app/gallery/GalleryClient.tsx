@@ -137,7 +137,7 @@ export default function GalleryPage() {
 
       <main className="flex-1 w-full pt-28 pb-20">
         {/* Gallery Hero Header */}
-        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-12">
+        <div className="w-full px-6 md:px-12 mb-12">
           <div className="flex items-center gap-2 mb-3">
             <span className="w-2.5 h-2.5 rounded-full bg-acid animate-pulse shadow-neon-sm" />
             <span className="font-tech text-xs tracking-[0.3em] text-acid uppercase font-semibold">
@@ -153,7 +153,7 @@ export default function GalleryPage() {
         </div>
 
         {/* Filter Category Tabs */}
-        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-10">
+        <div className="w-full px-6 md:px-12 mb-10">
           <div className="flex items-center gap-2 overflow-x-auto pb-3 custom-scrollbar">
             {tabs.map((cat) => {
               const isSelected = activeTab === cat.id;
@@ -176,9 +176,9 @@ export default function GalleryPage() {
         </div>
 
         {/* Gallery Grid */}
-        <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="w-full px-6 md:px-12">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
@@ -193,7 +193,7 @@ export default function GalleryPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
               {filteredItems.map((item) => {
                 const isReel = item.type === 'reel';
                 return (

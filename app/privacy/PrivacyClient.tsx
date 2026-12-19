@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
       <Navigation onNavigate={handleNavigate} />
 
       <main className="flex-1 w-full pt-28 pb-20">
-        <div className="max-w-4xl mx-auto px-6 md:px-12">
+        <div className="w-full px-6 md:px-12">
           {/* Header */}
           <div className="mb-10">
             <div className="flex items-center gap-2 mb-3">

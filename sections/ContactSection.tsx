@@ -103,7 +103,7 @@ export default function ContactSection() {
       {/* Background glow */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-acid/5 blur-[180px] pointer-events-none" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
+      <div className="relative z-10 w-full px-6 md:px-12">
         {/* Header */}
         <div className="mb-5 md:mb-6">
           <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid/60 block mb-1.5">

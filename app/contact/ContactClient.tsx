@@ -126,7 +126,7 @@ export default function ContactPage() {
         </section>
 
         {/* Contact Cards, Workshop Map & Consultation Form */}
-        <section className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 space-y-5 mt-1">
+        <section className="relative z-10 w-full px-6 md:px-12 space-y-5 mt-1">
           {/* Top 3 Quick Contact Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             <a

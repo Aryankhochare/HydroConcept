@@ -74,15 +74,16 @@ export default function BeforeAfterSection() {
       </div>
 
       {/* Comparison slider */}
-      <div
-        ref={containerRef}
-        className="relative w-full max-w-6xl mx-auto px-6 md:px-12 aspect-[16/9] cursor-ew-resize select-none"
-        onMouseMove={handleMouseMove}
-        onMouseDown={handleMouseDown}
-        onTouchMove={handleTouchMove}
-        onTouchStart={() => setIsDragging(true)}
-        data-cursor-hover
-      >
+      <div className="w-full px-6 md:px-12">
+        <div
+          ref={containerRef}
+          className="relative w-full aspect-[16/9] max-h-[75vh] cursor-ew-resize select-none"
+          onMouseMove={handleMouseMove}
+          onMouseDown={handleMouseDown}
+          onTouchMove={handleTouchMove}
+          onTouchStart={() => setIsDragging(true)}
+          data-cursor-hover
+        >
         {/* After image (full width) */}
         <div className="absolute inset-0 rounded-sm overflow-hidden bg-tech/20 border border-clinical/10">
           {settings?.afterImageUrl ? (
@@ -168,10 +169,11 @@ export default function BeforeAfterSection() {
             </span>
           </div>
         </div>
+        </div>
       </div>
 
       {/* Stats row */}
-      <div className="max-w-6xl mx-auto px-6 md:px-12 mt-8 md:mt-10 grid grid-cols-3 gap-6">
+      <div className="w-full px-6 md:px-12 mt-8 md:mt-10 grid grid-cols-3 gap-6">
         {[
           { value: '99%', label: 'Clarity Restored' },
           { value: '12', label: 'Stage Process' },

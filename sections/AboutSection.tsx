@@ -15,13 +15,6 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const stats = [
-  { value: '500+', label: 'Vehicles Transformed' },
-  { value: '12', label: 'Expert Technicians' },
-  { value: '8', label: 'Years Experience' },
-  { value: '100%', label: 'Satisfaction Rate' },
-];
-
 export default function AboutSection() {
   const [team, setTeam] = useState<TeamMemberData[]>(FALLBACK_TEAM_MEMBERS);
   const [works, setWorks] = useState<GalleryItemData[]>(() => {
@@ -33,8 +26,6 @@ export default function AboutSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const racerRef = useRef<HTMLDivElement>(null);
-  const teamRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,41 +81,6 @@ export default function AboutSection() {
           }
         );
       }
-
-      if (teamRef.current) {
-        gsap.fromTo(
-          teamRef.current,
-          { opacity: 0, y: 50 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: teamRef.current,
-              start: 'top 80%',
-            },
-          }
-        );
-      }
-
-      if (statsRef.current) {
-        gsap.fromTo(
-          statsRef.current.children,
-          { opacity: 0, y: 30 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            stagger: 0.15,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: statsRef.current,
-              start: 'top 85%',
-            },
-          }
-        );
-      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -158,7 +114,6 @@ export default function AboutSection() {
   }, [loading, works]);
 
   const founder = team.find((m) => m.isFounder) || team[0];
-  const partners = team.filter((m) => m._id !== founder?._id);
 
   return (
     <section
@@ -244,77 +199,7 @@ export default function AboutSection() {
         </div>
       )}
 
-      {/* 2. Co-Founders & Business Partners Section */}
-      {partners.length > 0 && (
-        <div ref={teamRef} className="px-6 md:px-12 mb-16 md:mb-20">
-          <div className="mb-12 text-center lg:text-left">
-            <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid block mb-3">
-              01b // The Leadership Team
-            </span>
-            <h2 className="font-display text-2xl md:text-4xl font-black text-clinical tracking-tight">
-              BUSINESS PARTNERS &amp; CO-FOUNDERS
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-            {partners.map((partner) => (
-              <div
-                key={partner._id || partner.name}
-                className="flex flex-col sm:flex-row gap-6 items-center p-6 border border-tech/30 bg-void/50 backdrop-blur-sm relative group hover:border-acid/30 transition-all duration-500"
-              >
-                <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-acid/0 group-hover:border-acid/30 transition-all duration-500" />
-                <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-acid/0 group-hover:border-acid/30 transition-all duration-500" />
-
-                <div className="w-36 h-36 flex-shrink-0 overflow-hidden border border-tech/30 relative bg-tech/20">
-                  {partner.photoUrl && (
-                    <img
-                      src={partner.photoUrl}
-                      alt={`${partner.name} - ${partner.role}`}
-                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
-                    />
-                  )}
-                </div>
-
-                <div className="text-center sm:text-left">
-                  <span className="font-tech text-[9px] tracking-[0.2em] text-acid uppercase block mb-1">
-                    {partner.role}
-                  </span>
-                  <h3 className="font-display text-xl font-bold text-clinical mb-3 group-hover:text-acid transition-colors duration-300">
-                    {partner.name}
-                  </h3>
-                  <p className="text-xs text-clinical/60 leading-relaxed">
-                    {partner.bio}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Stats HUD Panel */}
-      <div className="px-6 md:px-12 mb-16 md:mb-20">
-        <div
-          ref={statsRef}
-          className="grid grid-cols-2 lg:grid-cols-4 border-y border-tech/30 py-10 gap-8 bg-void/20 backdrop-blur-sm"
-        >
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="text-center md:text-left md:pl-10 md:border-l first:border-l-0 border-tech/20 group"
-            >
-              <span className="font-display text-4xl md:text-5xl font-black text-clinical group-hover:text-acid transition-colors duration-500 block mb-2">
-                {stat.value}
-              </span>
-              <span className="font-tech text-[10px] tracking-[0.2em] uppercase text-clinical/40">
-                {stat.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. Works Gallery Section */}
+      {/* 2. Works Gallery Section */}
       <div className="mb-16 md:mb-20">
         <div className="px-6 md:px-12 mb-12">
           <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid block mb-3">

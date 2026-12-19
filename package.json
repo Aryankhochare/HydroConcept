@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "sanity:seed": "node scripts/seed-sanity.mjs"
+    "sanity:seed": "node scripts/seed-sanity.mjs",
+    "sanity:upload-reels": "node scripts/upload-reels.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

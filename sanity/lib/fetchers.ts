@@ -6,6 +6,7 @@ import {
   galleryCategoriesQuery,
   galleryItemsQuery,
   reelsQuery,
+  reelsFallbackQuery,
   teamMembersQuery,
   blogPostsQuery,
 } from './queries';
@@ -72,6 +73,7 @@ export interface GalleryItemData {
   videoUrl?: string;
   galleryImageUrls?: string[];
   galleryVideoUrls?: string[];
+  showInReelsShowcase?: boolean;
   featuredOnHome?: boolean;
   featuredInAbout?: boolean;
   order?: number;
@@ -159,7 +161,23 @@ export async function getGalleryItems(): Promise<GalleryItemData[]> {
 }
 
 export async function getReels(): Promise<ReelItemData[]> {
-  return safeFetch<ReelItemData[]>(reelsQuery, FALLBACK_REELS);
+  if (!isSanityConfigured) {
+    return FALLBACK_REELS.slice(0, 10);
+  }
+  try {
+    const featured = await client.fetch<ReelItemData[]>(reelsQuery);
+    if (Array.isArray(featured) && featured.length > 0) {
+      return featured.slice(0, 10);
+    }
+    const latest = await client.fetch<ReelItemData[]>(reelsFallbackQuery);
+    if (Array.isArray(latest) && latest.length > 0) {
+      return latest.slice(0, 10);
+    }
+    return FALLBACK_REELS.slice(0, 10);
+  } catch (error) {
+    console.error('Sanity fetch failed:', error);
+    return FALLBACK_REELS.slice(0, 10);
+  }
 }
 
 export async function getTeamMembers(): Promise<TeamMemberData[]> {

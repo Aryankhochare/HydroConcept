@@ -76,6 +76,7 @@ export const galleryItemsQuery = groq`
     "videoUrl": video.asset->url,
     "galleryImageUrls": galleryImages[].asset->url,
     "galleryVideoUrls": galleryVideos[].asset->url,
+    showInReelsShowcase,
     featuredOnHome,
     featuredInAbout,
     order
@@ -83,16 +84,30 @@ export const galleryItemsQuery = groq`
 `;
 
 export const reelsQuery = groq`
-  *[_type == "reelItem"] | order(order asc, _createdAt desc) {
+  *[_type == "galleryItem" && type == "reel" && showInReelsShowcase == true] | order(order asc, _createdAt desc)[0...10] {
     _id,
     title,
     vehicle,
-    service,
+    "service": tag,
     duration,
     views,
-    sound,
     description,
-    "posterImageUrl": posterImage.asset->url,
+    "posterImageUrl": coverImage.asset->url,
+    "videoUrl": video.asset->url,
+    order
+  }
+`;
+
+export const reelsFallbackQuery = groq`
+  *[_type == "galleryItem" && type == "reel" && defined(video.asset)] | order(order asc, _createdAt desc)[0...10] {
+    _id,
+    title,
+    vehicle,
+    "service": tag,
+    duration,
+    views,
+    description,
+    "posterImageUrl": coverImage.asset->url,
     "videoUrl": video.asset->url,
     order
   }
