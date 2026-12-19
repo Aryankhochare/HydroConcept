@@ -83,7 +83,7 @@ export default function ServicesPage() {
 
       <main className="flex-1 w-full pt-28 pb-20">
         {/* Services Page Hero */}
-        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-16">
+        <div className="w-full px-6 md:px-12 mb-16">
           <div className="flex items-center gap-2 mb-3">
             <span className="w-2.5 h-2.5 rounded-full bg-acid animate-pulse shadow-neon-sm" />
             <span className="font-tech text-xs tracking-[0.3em] text-acid uppercase font-semibold">
@@ -99,11 +99,11 @@ export default function ServicesPage() {
         </div>
 
         {loading ? (
-          <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="w-full px-6 md:px-12">
             <div className="h-[420px] rounded-3xl border border-clinical/10 bg-tech/15 animate-pulse" />
           </div>
         ) : !activeData ? (
-          <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="w-full px-6 md:px-12">
             <div className="p-12 rounded-3xl border border-clinical/15 bg-tech/15 text-center">
               <p className="font-tech text-xs uppercase tracking-[0.2em] text-clinical/50">
                 No services found in Sanity Studio yet. Open /studio or run sanity:seed to populate services.
@@ -113,8 +113,8 @@ export default function ServicesPage() {
         ) : (
           <>
             {/* Interactive Services Tab Bar */}
-            <div className="max-w-7xl mx-auto px-6 md:px-12 mb-12">
-              <div className="flex items-center gap-2 overflow-x-auto pb-4 custom-scrollbar">
+            <div className="w-full px-6 md:px-12 mb-12">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {services.map((service) => {
                   const key = service.slug || service._id;
                   const isSelected = selectedService === key;
@@ -122,7 +122,7 @@ export default function ServicesPage() {
                     <button
                       key={key}
                       onClick={() => setSelectedService(key)}
-                      className={`px-5 py-3 rounded-2xl border text-left whitespace-nowrap transition-all duration-300 cursor-pointer flex items-center gap-3 ${
+                      className={`px-5 py-3 rounded-2xl border text-left sm:whitespace-nowrap transition-all duration-300 cursor-pointer flex items-center gap-3 ${
                         isSelected
                           ? 'border-acid bg-acid/15 text-acid shadow-neon-sm'
                           : 'border-clinical/15 bg-tech/30 text-clinical/70 hover:border-acid/40 hover:text-clinical'
@@ -150,7 +150,7 @@ export default function ServicesPage() {
             </div>
 
             {/* Active Service Showcase Card */}
-            <div className="max-w-7xl mx-auto px-6 md:px-12">
+            <div className="w-full px-6 md:px-12">
               <div className="bg-tech/20 border border-clinical/15 rounded-3xl overflow-hidden backdrop-blur-xl shadow-2xl p-6 sm:p-10">
                 {/* Header / Hero Row */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
@@ -297,7 +297,7 @@ export default function ServicesPage() {
         )}
 
         {/* Complete Studio Service Directory & Protection Comparison (SSR / GEO Indexable) */}
-        <section className="max-w-7xl mx-auto px-6 md:px-12 mt-16 space-y-12">
+        <section className="w-full px-6 md:px-12 mt-16 space-y-12">
           <div className="p-6 sm:p-8 rounded-3xl bg-tech/15 border border-clinical/15 space-y-4 geo-answer-block">
             <h2 className="font-display text-2xl sm:text-3xl font-black text-clinical uppercase tracking-tight">
               What Automotive Protection &amp; Styling Services Does HYDRO CONCEPT Provide?
@@ -410,7 +410,7 @@ export default function ServicesPage() {
         </section>
 
         {/* Legal & Workmanship Commitment Banner */}
-        <div className="max-w-7xl mx-auto px-6 md:px-12 mt-16">
+        <div className="w-full px-6 md:px-12 mt-16">
           <div className="p-6 rounded-2xl bg-tech/10 border border-clinical/10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-start gap-3">
               <Info className="w-5 h-5 text-acid shrink-0 mt-0.5" />
