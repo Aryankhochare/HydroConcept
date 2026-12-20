@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { SanitySiteProvider } from '@/components/SanitySiteProvider';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import { JsonLd } from '@/components/JsonLd';
 import { getSiteSettings } from '@/sanity/lib/fetchers';
 import {
@@ -107,7 +108,10 @@ export default async function RootLayout({
       <body className="antialiased bg-void text-clinical">
         <JsonLd data={buildAutoRepairJsonLd(settings)} />
         <JsonLd data={buildWebSiteJsonLd()} />
-        <SanitySiteProvider>{children}</SanitySiteProvider>
+        <SanitySiteProvider>
+          {children}
+          <FloatingWhatsApp />
+        </SanitySiteProvider>
       </body>
     </html>
   );
