@@ -1,17 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { getSiteSettings } from '@/sanity/lib/fetchers';
 
-export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const settings = await getSiteSettings();
-  const icons: MetadataRoute.Manifest['icons'] = [
-    ...(settings?.brandLogoUrl
-      ? [{ src: settings.brandLogoUrl, sizes: '512x512', type: 'image/png' }]
-      : []),
-    ...(settings?.brandLogoSvgUrl
-      ? [{ src: settings.brandLogoSvgUrl, sizes: 'any', type: 'image/svg+xml' }]
-      : []),
-  ];
-
+export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'HYDRO CONCEPT — Automotive Styling & Protection Studio',
     short_name: 'HYDRO CONCEPT',
@@ -21,6 +10,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: 'standalone',
     background_color: '#050505',
     theme_color: '#C8FF2E',
-    ...(icons.length > 0 ? { icons } : {}),
+    icons: [
+      { src: '/icon.png', sizes: '512x512', type: 'image/png' },
+      { src: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   };
 }

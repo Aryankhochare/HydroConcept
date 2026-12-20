@@ -28,10 +28,6 @@ const spaceGrotesk = Space_Grotesk({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const ogImage = settings?.workshopLandscapeUrl || settings?.studioFacilityUrl;
-  const iconEntries = [
-    ...(settings?.brandLogoUrl ? [{ url: settings.brandLogoUrl, type: 'image/png' }] : []),
-    ...(settings?.brandLogoSvgUrl ? [{ url: settings.brandLogoSvgUrl, type: 'image/svg+xml' }] : []),
-  ];
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -96,16 +92,6 @@ export async function generateMetadata(): Promise<Metadata> {
         'Cleanroom automotive styling & protection studio in Dombivli, Maharashtra. Hydro dipping, 9H ceramic coating, self-healing PPF & custom paint.',
       ...(ogImage ? { images: [ogImage] } : {}),
     },
-    ...(iconEntries.length > 0
-      ? {
-          icons: {
-            icon: iconEntries,
-            ...(settings?.brandLogoUrl
-              ? { apple: [{ url: settings.brandLogoUrl, type: 'image/png' }] }
-              : {}),
-          },
-        }
-      : {}),
   };
 }
 
