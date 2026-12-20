@@ -77,7 +77,7 @@ export default function BeforeAfterSection() {
       <div className="w-full px-6 md:px-12">
         <div
           ref={containerRef}
-          className="relative w-full aspect-[16/9] max-h-[75vh] cursor-ew-resize select-none"
+          className="relative w-full aspect-[16/9] max-h-[75vh] cursor-ew-resize select-none touch-none"
           onMouseMove={handleMouseMove}
           onMouseDown={handleMouseDown}
           onTouchMove={handleTouchMove}
@@ -150,21 +150,22 @@ export default function BeforeAfterSection() {
           />
         </div>
 
-        {/* Overlay text */}
-        <div className="absolute bottom-6 left-6 right-6 flex justify-between items-end pointer-events-none z-20">
+        {/* Bottom contrast scrim & overlay text */}
+        <div className="absolute inset-x-0 bottom-0 h-20 sm:h-24 bg-gradient-to-t from-void/85 via-void/40 to-transparent pointer-events-none z-10 rounded-b-sm" />
+        <div className="absolute bottom-3 left-3 right-3 sm:bottom-6 sm:left-6 sm:right-6 flex justify-between items-end pointer-events-none z-20">
           <div>
-            <span className="font-tech text-[9px] tracking-[0.3em] uppercase text-clinical/40 block mb-1">
+            <span className="font-tech text-[8px] sm:text-[9px] tracking-[0.25em] sm:tracking-[0.3em] uppercase text-clinical/70 block mb-0.5 sm:mb-1">
               Service
             </span>
-            <span className="font-display text-sm text-clinical/80">
+            <span className="font-display text-xs sm:text-sm text-clinical font-semibold">
               {settings?.beforeAfterService || 'Paint Correction'}
             </span>
           </div>
           <div className="text-right">
-            <span className="font-tech text-[9px] tracking-[0.3em] uppercase text-clinical/40 block mb-1">
+            <span className="font-tech text-[8px] sm:text-[9px] tracking-[0.25em] sm:tracking-[0.3em] uppercase text-clinical/70 block mb-0.5 sm:mb-1">
               Stages
             </span>
-            <span className="font-display text-sm text-acid">
+            <span className="font-display text-xs sm:text-sm text-acid font-semibold">
               {settings?.beforeAfterStages || '12-Step Process'}
             </span>
           </div>
@@ -173,17 +174,17 @@ export default function BeforeAfterSection() {
       </div>
 
       {/* Stats row */}
-      <div className="w-full px-6 md:px-12 mt-8 md:mt-10 grid grid-cols-3 gap-6">
+      <div className="w-full px-6 md:px-12 mt-6 sm:mt-8 md:mt-10 grid grid-cols-3 gap-2.5 sm:gap-6">
         {[
           { value: '99%', label: 'Clarity Restored' },
           { value: '12', label: 'Stage Process' },
           { value: '5yr', label: 'Protection Warranty' },
         ].map((stat) => (
-          <div key={stat.label} className="text-center py-6 border border-tech/30 bg-tech/10">
-            <span className="font-display text-2xl md:text-4xl font-black text-acid block mb-1">
+          <div key={stat.label} className="text-center px-2 py-4 sm:py-6 border border-tech/30 bg-tech/10">
+            <span className="font-display text-xl sm:text-2xl md:text-4xl font-black text-acid block mb-1">
               {stat.value}
             </span>
-            <span className="font-tech text-[9px] tracking-[0.2em] uppercase text-clinical/40">
+            <span className="font-tech text-[8px] sm:text-[9px] tracking-[0.12em] sm:tracking-[0.2em] uppercase text-clinical/55 leading-tight block">
               {stat.label}
             </span>
           </div>

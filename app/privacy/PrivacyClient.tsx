@@ -82,7 +82,7 @@ export default function PrivacyPolicyPage() {
                 4. Data Security & Storage
               </h2>
               <p className="text-xs text-clinical/60">
-                All digital communications use SSL/TLS 256-bit encryption. Booking specifications and vehicle photographs taken during condition intake checks are stored on secure access-controlled servers. You may request deletion or export of your personal contact records at any time by emailing <span className="text-acid font-tech">privacy@hydroconcept.com</span>.
+                All digital communications use SSL/TLS 256-bit encryption. Booking specifications and vehicle photographs taken during condition intake checks are stored on secure access-controlled servers. You may request deletion or export of your personal contact records at any time by emailing <span className="text-acid font-tech">hydroconceptindia@gmail.com</span>.
               </p>
             </div>
 

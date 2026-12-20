@@ -60,12 +60,12 @@ export default function ConfiguratorPage() {
   );
 
   return (
-    <div className="fixed inset-0 w-screen h-screen overflow-hidden bg-void text-clinical flex flex-col select-none">
+    <div className="fixed inset-0 w-full h-[100dvh] overflow-hidden bg-void text-clinical flex flex-col select-none">
       {/* Navigation Header */}
       <Navigation onNavigate={handleNavigate} />
 
-      {/* Main Configurator Studio - Strictly fits screen with zero scrollbar */}
-      <main className="flex-1 w-full h-[calc(100dvh-4.5rem)] mt-[4.5rem] relative overflow-hidden">
+      {/* Main Configurator Studio - Fits cleanly below fixed navbar with zero scrollbar */}
+      <main className="flex-1 w-full h-[calc(100dvh-4.5rem)] lg:h-[calc(100dvh-5rem)] mt-[4.5rem] lg:mt-20 relative overflow-hidden">
         <h1 className="sr-only">
           Interactive 3D Automotive Configurator Studio — Custom Paint, Rims &amp; Calipers
         </h1>

@@ -361,11 +361,15 @@ export default function ServicesPage() {
           </div>
 
           {/* Service Comparison Matrix */}
-          <div className="rounded-3xl border border-clinical/15 bg-tech/15 p-6 sm:p-8 overflow-x-auto">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-clinical uppercase tracking-wider mb-4">
+          <div className="rounded-3xl border border-clinical/15 bg-tech/15 p-5 sm:p-8">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-clinical uppercase tracking-wider mb-1.5">
               PPF vs. 9H Ceramic Coating vs. Hydro Dipping Comparison
             </h2>
-            <table className="w-full text-left border-collapse text-xs sm:text-sm font-body">
+            <p className="md:hidden font-tech text-[10px] tracking-[0.15em] uppercase text-acid/70 mb-4">
+              Swipe horizontally to compare specs →
+            </p>
+            <div className="overflow-x-auto scrollbar-none mt-2 md:mt-4">
+              <table className="w-full min-w-[560px] text-left border-collapse text-xs sm:text-sm font-body">
               <thead>
                 <tr className="border-b border-clinical/15 text-acid font-tech uppercase tracking-wider text-[11px]">
                   <th className="py-3 pr-4">Treatment</th>
@@ -405,7 +409,8 @@ export default function ServicesPage() {
                   <td className="py-3">Inspection Certified</td>
                 </tr>
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         </section>
 

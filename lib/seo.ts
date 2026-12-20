@@ -12,9 +12,9 @@ export const STUDIO_INFO = {
   tagline: 'We Make It Shine',
   description:
     'Cleanroom automotive styling & protection studio in Dombivli, Maharashtra specializing in hydro dipping, 9H graphene ceramic coating, self-healing PPF, custom paint, and concours detailing.',
-  email: 'concierge@hydroconcept.com',
-  whatsappDisplay: '+91 8356906948',
-  whatsappUrl: 'https://wa.me/918356906948',
+  email: 'hydroconceptindia@gmail.com',
+  whatsappDisplay: '+91 99878 78093',
+  whatsappUrl: 'https://wa.me/919987878093',
   instagramUrl: 'https://www.instagram.com/hydro_concept_/',
   streetAddress: 'Kalyan Shil Road, Katai Naka Rd, beside Vijay Sagar Hotel',
   locality: 'Dombivli',

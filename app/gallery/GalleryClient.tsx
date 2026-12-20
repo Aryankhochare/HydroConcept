@@ -154,7 +154,7 @@ export default function GalleryPage() {
 
         {/* Filter Category Tabs */}
         <div className="w-full px-6 md:px-12 mb-10">
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 custom-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
             {tabs.map((cat) => {
               const isSelected = activeTab === cat.id;
               return (

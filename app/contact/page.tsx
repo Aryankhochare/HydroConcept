@@ -5,7 +5,7 @@ import { SITE_URL, buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 export const metadata = buildPageMetadata({
   title: 'Contact & Book Studio Consultation',
   description:
-    'Book hydro dipping, ceramic coating, or PPF at HYDRO CONCEPT Studio in Dombivli, Maharashtra. Message +91 8356906948 on WhatsApp or schedule online.',
+    'Book hydro dipping, ceramic coating, or PPF at HYDRO CONCEPT Studio in Dombivli, Maharashtra. Message +91 99878 78093 on WhatsApp or schedule online.',
   path: '/contact',
   keywords: [
     'contact Hydro Concept',

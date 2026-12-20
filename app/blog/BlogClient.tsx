@@ -104,7 +104,14 @@ export default function BlogPage() {
                           alt={article.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                      ) : null}
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-tech/80 via-void to-acid/10 flex flex-col items-center justify-center gap-2 px-6 text-center hexagon-bg">
+                          <BookOpen className="w-8 h-8 text-acid/50" />
+                          <span className="font-tech text-[10px] tracking-[0.25em] uppercase text-clinical/50">
+                            Hydro Concept Technical Journal
+                          </span>
+                        </div>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-void via-transparent to-transparent" />
                       {article.category && (
                         <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-void/80 backdrop-blur-md border border-acid/40 text-acid font-tech text-[10px] uppercase tracking-wider font-semibold">

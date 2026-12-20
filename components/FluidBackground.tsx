@@ -83,10 +83,11 @@ const fragmentShader = `
   }
 
   float fluidRise(vec2 uv, float time, float speed, float intensity) {
-    float t = fract(time * speed);
+    float t = clamp(fract(time * speed), 0.01, 0.99);
     float y = uv.y - t;
     float wave = sin(uv.x * 8.0 + time * 2.0) * 0.1;
-    float rise = S(0.0, t, t - y + wave) * S(1.0, t * 0.5, t - y);
+    float d = t - y + wave;
+    float rise = S(0.0, t, d) * (1.0 - S(t * 0.5, 1.0, t - y));
     rise *= (sin(y * 20.0 - time * 5.0) * 0.5 + 0.5);
     return rise * intensity;
   }
@@ -95,11 +96,14 @@ const fragmentShader = `
     if (mouse.z < 0.5) return 0.0;
     vec2 mousePos = mouse.xy;
     vec2 mouseVel = mouse.zw;
+    float velLen = length(mouseVel);
     float mouseLen = length(mousePos - uv);
     float fluid = exp(-mouseLen * mouseLen / (uFluidRadius * uFluidRadius));
-    float trail = dot(uv - mousePos, normalize(mouseVel));
-    trail = pow(max(trail, 0.0), 2.0);
-    fluid += trail * length(mouseVel) * uTrailPersistence;
+    if (velLen > 0.0001) {
+      float trail = dot(uv - mousePos, mouseVel / velLen);
+      trail = pow(max(trail, 0.0), 2.0);
+      fluid += trail * velLen * uTrailPersistence;
+    }
     return fluid * uFluidOpacity;
   }
 

@@ -158,7 +158,7 @@ export default function CareersPage() {
                     Location: Studio Headquarters (On-Site Bay)
                   </span>
                   <a
-                    href={`mailto:careers@hydroconcept.com?subject=Application:%20${encodeURIComponent(job.title)}`}
+                    href={`mailto:hydroconceptindia@gmail.com?subject=Application:%20${encodeURIComponent(job.title)}`}
                     className="liquid-fill-btn px-5 py-2 rounded-xl bg-acid text-void font-display text-xs font-bold uppercase tracking-wider shadow-neon flex items-center gap-2 cursor-pointer"
                   >
                     <span>Apply For Position</span>

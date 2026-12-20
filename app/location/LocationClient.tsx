@@ -81,10 +81,10 @@ export default function LocationPage() {
                     Direct Contact
                   </span>
                   <p className="font-display text-xs sm:text-sm font-bold text-clinical">
-                    +91 8356906948
+                    +91 99878 78093
                   </p>
                   <span className="font-tech text-[10px] text-clinical/50 mt-1 block">
-                    concierge@hydroconcept.com
+                    hydroconceptindia@gmail.com
                   </span>
                 </div>
               </div>
@@ -135,15 +135,27 @@ export default function LocationPage() {
             </div>
 
             {/* Visual Studio Representation */}
-            <div className="lg:col-span-5 relative rounded-3xl overflow-hidden border border-clinical/20 shadow-2xl min-h-[380px] bg-void flex flex-col justify-between p-6">
-              {settings?.studioFacilityUrl && (
+            <div className="lg:col-span-5 relative rounded-3xl overflow-hidden border border-clinical/20 shadow-2xl min-h-[340px] sm:min-h-[380px] bg-void flex flex-col justify-between p-6">
+              {settings?.studioFacilityUrl ? (
                 <img
                   src={settings.studioFacilityUrl}
                   alt="Hydro Concept Cleanroom Facility"
                   className="absolute inset-0 w-full h-full object-cover opacity-60"
                 />
+              ) : (
+                <div className="absolute inset-0">
+                  <iframe
+                    src="https://maps.google.com/maps?q=Hydro%20Concept%20Studio%20Kalyan%20Shil%20Road%20Katai%20Naka%20Dombivli%20Maharashtra&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    title="Hydro Concept Studio Location Map"
+                    className="opacity-75 grayscale invert contrast-[1.15]"
+                  />
+                </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-void via-void/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-void/30 pointer-events-none" />
 
               <div className="relative z-10 flex items-center justify-between">
                 <span className="px-3 py-1 rounded-full bg-void/80 backdrop-blur-md border border-acid/40 text-acid font-tech text-[10px] tracking-wider uppercase">
@@ -173,7 +185,7 @@ export default function LocationPage() {
                 Positioned along Kalyan Shil Road at Katai Naka Rd beside Vijay Sagar Hotel in Dombivli (Maharashtra 421204), HYDRO CONCEPT offers fast arterial access for vehicle owners across Dombivli, Kalyan, Thane, Navi Mumbai, Vashi, Kharghar, and Greater Mumbai. Rather than operating in open roadside bays exposed to humidity and dust, our purpose-built cleanroom isolates every vehicle inside positive-pressure wash, correction, PPF, and downdraft paint bays.
               </p>
               <p className="font-body text-sm text-clinical/65 leading-relaxed">
-                For exotic sports cars, track motorcycles, and collector vehicles across the Mumbai Metropolitan Region, private enclosed flatbed pickup and delivery can be arranged directly through our WhatsApp studio concierge at +91 8356906948.
+                For exotic sports cars, track motorcycles, and collector vehicles across the Mumbai Metropolitan Region, private enclosed flatbed pickup and delivery can be arranged directly through our WhatsApp studio concierge at +91 99878 78093.
               </p>
             </div>
 

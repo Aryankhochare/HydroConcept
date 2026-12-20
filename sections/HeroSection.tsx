@@ -73,7 +73,7 @@ export default function HeroSection({ onNavigate, isLoaded = true }: HeroSection
     <section
       id="hero"
       ref={sectionRef}
-      className="relative w-full h-screen overflow-hidden flex items-center justify-center"
+      className="relative w-full h-screen h-[100dvh] overflow-hidden flex items-center justify-center"
     >
       {/* Fluid Background */}
       {mounted && <FluidBackground />}
@@ -132,10 +132,15 @@ export default function HeroSection({ onNavigate, isLoaded = true }: HeroSection
               ))}
             </div>
 
-            {/* CONCEPT (in black, same big size as HYDRO with ambient backlight halo) */}
+            {/* CONCEPT (in black, same big size as HYDRO with seamless ambient backlight halo — no per-char clip boxes) */}
             <div className="relative block mt-1 sm:mt-2">
               <div
-                className="absolute -inset-x-8 inset-y-0 rounded-full bg-purple-600/30 blur-[50px] pointer-events-none -z-10"
+                className="absolute -inset-x-10 -inset-y-4 rounded-full pointer-events-none -z-10"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(168, 85, 247, 0.55) 0%, rgba(147, 51, 234, 0.28) 45%, rgba(200, 255, 46, 0.14) 70%, transparent 100%)',
+                  filter: 'blur(26px)',
+                }}
                 aria-hidden="true"
               />
               {conceptText.split('').map((char, i) => (
@@ -143,8 +148,7 @@ export default function HeroSection({ onNavigate, isLoaded = true }: HeroSection
                   <span
                     className="char-inner text-void"
                     style={{
-                      textShadow:
-                        '0 0 25px rgba(168, 85, 247, 0.7), 0 0 50px rgba(147, 51, 234, 0.5), 0 0 80px rgba(200, 255, 46, 0.25)',
+                      WebkitTextStroke: '1px rgba(192, 132, 252, 0.45)',
                     }}
                   >
                     {char}
@@ -163,17 +167,17 @@ export default function HeroSection({ onNavigate, isLoaded = true }: HeroSection
         </div>
 
         {/* CTA Buttons */}
-        <div ref={ctaRef} className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10 opacity-0">
+        <div ref={ctaRef} className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-8 sm:mt-10 w-full max-w-xs sm:max-w-none opacity-0">
           <button
             onClick={() => onNavigate('services')}
-            className="liquid-fill-btn px-8 py-3.5 rounded-pill border border-acid/50 text-acid font-tech text-xs tracking-[0.2em] uppercase transition-all duration-300 hover:shadow-neon"
+            className="liquid-fill-btn w-full sm:w-auto px-8 py-3.5 rounded-pill border border-acid/50 text-acid font-tech text-xs tracking-[0.2em] uppercase transition-all duration-300 hover:shadow-neon"
             data-cursor-hover
           >
             Explore Transformations
           </button>
           <button
             onClick={() => onNavigate('services')}
-            className="px-8 py-3.5 rounded-pill border border-clinical/20 text-clinical/80 font-tech text-xs tracking-[0.2em] uppercase hover:border-acid/40 hover:text-acid transition-all duration-300"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-pill border border-clinical/20 text-clinical/80 font-tech text-xs tracking-[0.2em] uppercase hover:border-acid/40 hover:text-acid transition-all duration-300"
             data-cursor-hover
           >
             View Services

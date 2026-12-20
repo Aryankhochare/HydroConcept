@@ -89,7 +89,7 @@ export default function Footer() {
           </div>
 
           {/* Link columns */}
-          <div className="md:w-2/3 grid grid-cols-2 md:grid-cols-3 gap-8">
+          <div className="md:w-2/3 grid grid-cols-2 sm:grid-cols-3 gap-8">
             {footerLinks.map((column) => (
               <div key={column.title}>
                 <h2 className="font-tech text-[10px] tracking-[0.3em] uppercase text-acid font-semibold mb-4">
@@ -163,7 +163,7 @@ export default function Footer() {
               </svg>
             </a>
             <a
-              href="https://wa.me/918356906948"
+              href="https://wa.me/919987878093"
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-full border border-tech/40 flex items-center justify-center hover:border-acid hover:bg-acid/10 transition-all duration-300 group"

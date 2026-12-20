@@ -142,7 +142,7 @@ export default function WarrantyPage() {
                 <span>3. Warranty Claim Process</span>
               </h2>
               <p className="text-xs text-clinical/60 mb-3">
-                In the rare event of a suspected coating or film failure, submit photos and vehicle details to our studio team at <span className="text-acid font-tech">warranty@hydroconcept.com</span>. An in-person inspection will be scheduled within 5 business days. Valid warranty defects are re-prepped and re-coated at zero labor or product cost to the client.
+                In the rare event of a suspected coating or film failure, submit photos and vehicle details to our studio team at <span className="text-acid font-tech">hydroconceptindia@gmail.com</span>. An in-person inspection will be scheduled within 5 business days. Valid warranty defects are re-prepped and re-coated at zero labor or product cost to the client.
               </p>
             </div>
           </div>

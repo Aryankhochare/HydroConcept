@@ -235,12 +235,12 @@ export default function ServicesSection() {
     <section
       id="services"
       ref={sectionRef}
-      className="relative w-full min-h-screen bg-clinical overflow-hidden"
+      className="relative w-full md:min-h-screen bg-clinical overflow-hidden py-16 md:py-0"
     >
       {/* Section Header */}
       <div
         ref={headerRef}
-        className="absolute top-0 left-0 w-full z-20 pt-24 pb-8 px-6 md:px-12 opacity-0"
+        className="relative md:absolute md:top-0 md:left-0 w-full z-20 pt-2 md:pt-24 pb-6 md:pb-8 px-6 md:px-12 opacity-0"
         style={{
           background: 'linear-gradient(to bottom, #FAFAFA 60%, transparent)',
         }}
@@ -266,12 +266,12 @@ export default function ServicesSection() {
       {/* Horizontal scrolling cards wrapper */}
       <div
         ref={scrollWrapperRef}
-        className="w-full overflow-x-auto scrollbar-none h-screen flex items-center"
+        className="w-full overflow-x-auto scrollbar-none md:h-screen flex items-center"
       >
         {/* Horizontal scrolling cards */}
         <div
           ref={scrollContainerRef}
-          className="flex items-center gap-6 pl-6 md:pl-12 pt-48 pb-20"
+          className="flex items-center gap-5 md:gap-6 pl-6 md:pl-12 pt-2 pb-6 md:pt-48 md:pb-20"
           style={{ width: 'max-content' }}
         >
           {loading ? (

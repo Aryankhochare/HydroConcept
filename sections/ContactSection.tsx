@@ -3,6 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSiteSettings } from '@/components/SanitySiteProvider';
+import {
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_E164,
+  CONTACT_WHATSAPP_URL,
+  submitBookingLead,
+  type LeadSubmitResult,
+} from '@/lib/leads';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,6 +26,8 @@ export default function ContactSection() {
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitResult, setSubmitResult] = useState<LeadSubmitResult | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -71,10 +80,17 @@ export default function ContactSection() {
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    const result = await submitBookingLead(formData, 'Homepage Contact Form');
+    setSubmitResult(result);
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setSubmitting(false);
+    if (result.emailSent) {
+      setFormData({ name: '', email: '', phone: '', service: '', message: '' });
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -135,7 +151,7 @@ export default function ContactSection() {
                 {/* Quick contact cards */}
                 <div className="space-y-2.5">
                   <a
-                    href="https://wa.me/918356906948"
+                    href={CONTACT_WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3.5 px-3.5 py-2.5 bg-void/45 backdrop-blur-sm border border-white/15 hover:border-acid/50 hover:bg-void/60 transition-all duration-300 group"
@@ -151,13 +167,13 @@ export default function ContactSection() {
                         WhatsApp
                       </span>
                       <span className="font-body text-sm font-medium text-clinical group-hover:text-acid transition-colors duration-300">
-                        +91 8356906948
+                        {CONTACT_PHONE_DISPLAY}
                       </span>
                     </div>
                   </a>
 
                   <a
-                    href="tel:+919999999999"
+                    href={`tel:${CONTACT_PHONE_E164}`}
                     className="flex items-center gap-3.5 px-3.5 py-2.5 bg-void/45 backdrop-blur-sm border border-white/15 hover:border-acid/50 hover:bg-void/60 transition-all duration-300 group"
                     data-cursor-hover
                   >
@@ -171,7 +187,7 @@ export default function ContactSection() {
                         Phone
                       </span>
                       <span className="font-body text-sm font-medium text-clinical group-hover:text-acid transition-colors duration-300">
-                        +91 99999 99999
+                        {CONTACT_PHONE_DISPLAY}
                       </span>
                     </div>
                   </a>
@@ -250,17 +266,45 @@ export default function ContactSection() {
                   Book a Consultation
                 </h3>
 
-                {submitted ? (
-                  <div className="text-center py-10 bg-void/55 backdrop-blur-sm border border-white/10 p-6 my-auto">
-                    <div className="w-14 h-14 rounded-full border-2 border-acid flex items-center justify-center mx-auto mb-3">
+                {submitted && submitResult ? (
+                  <div className="text-center py-8 bg-void/65 backdrop-blur-sm border border-acid/25 p-5 sm:p-6 my-auto space-y-4">
+                    <div className="w-14 h-14 rounded-full border-2 border-acid flex items-center justify-center mx-auto">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-acid">
                         <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     </div>
-                    <h4 className="font-display text-lg text-acid mb-1.5">Message Sent!</h4>
-                    <p className="font-body text-sm text-clinical/80">
-                      We'll get back to you within 24 hours.
-                    </p>
+                    <div>
+                      <h4 className="font-display text-lg text-acid mb-1.5">
+                        {submitResult.emailSent ? 'Request Sent!' : 'Almost Done!'}
+                      </h4>
+                      <p className="font-body text-sm text-clinical/80 leading-relaxed">
+                        {submitResult.emailSent
+                          ? 'Your booking request was emailed to our studio team. Tap below to also send it directly on WhatsApp for faster response.'
+                          : submitResult.error
+                          ? `${submitResult.error} Tap below to send your booking directly on WhatsApp.`
+                          : 'Tap below to send your booking details directly to our studio on WhatsApp.'}
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                      <a
+                        href={submitResult.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto px-6 py-3 rounded-pill bg-acid text-void font-tech text-xs font-bold tracking-[0.15em] uppercase hover:bg-acid/90 transition-all shadow-neon"
+                      >
+                        Send on WhatsApp →
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubmitted(false);
+                          setSubmitResult(null);
+                        }}
+                        className="w-full sm:w-auto px-5 py-3 rounded-pill border border-white/20 text-clinical/80 hover:text-acid hover:border-acid/40 font-tech text-xs tracking-[0.15em] uppercase transition-all"
+                      >
+                        New Request
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -275,7 +319,7 @@ export default function ContactSection() {
                           value={formData.name}
                           onChange={handleChange}
                           required
-                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300"
+                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-base md:text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300"
                           placeholder="Your name"
                         />
                       </div>
@@ -289,7 +333,7 @@ export default function ContactSection() {
                           value={formData.phone}
                           onChange={handleChange}
                           required
-                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300"
+                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-base md:text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300"
                           placeholder="+91 XXXXX XXXXX"
                         />
                       </div>
@@ -306,7 +350,7 @@ export default function ContactSection() {
                           value={formData.email}
                           onChange={handleChange}
                           required
-                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300"
+                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-base md:text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300"
                           placeholder="your@email.com"
                         />
                       </div>
@@ -320,7 +364,7 @@ export default function ContactSection() {
                           value={formData.service}
                           onChange={handleChange}
                           required
-                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-sm focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300 appearance-none cursor-pointer"
+                          className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-base md:text-sm focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300 appearance-none cursor-pointer"
                         >
                           <option value="" className="bg-void">Select a service</option>
                           {services.map((s) => (
@@ -341,17 +385,18 @@ export default function ContactSection() {
                         value={formData.message}
                         onChange={handleChange}
                         rows={3}
-                        className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300 resize-none"
+                        className="w-full bg-void/45 backdrop-blur-sm border-b border-white/25 px-3 py-2.5 text-clinical text-base md:text-sm placeholder:text-clinical/55 focus:border-acid focus:bg-void/65 outline-none transition-colors duration-300 resize-none"
                         placeholder="Tell us about your project..."
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="liquid-fill-btn w-full py-3.5 rounded-pill border border-acid/65 bg-void/55 backdrop-blur-sm text-acid font-tech text-xs tracking-[0.2em] uppercase transition-all duration-300 hover:shadow-neon mt-1"
+                      disabled={submitting}
+                      className="liquid-fill-btn w-full py-3.5 rounded-pill border border-acid/65 bg-void/55 backdrop-blur-sm text-acid font-tech text-xs tracking-[0.2em] uppercase transition-all duration-300 hover:shadow-neon mt-1 disabled:opacity-60 disabled:cursor-not-allowed"
                       data-cursor-hover
                     >
-                      Submit Request
+                      {submitting ? 'Sending Request...' : 'Submit Request'}
                     </button>
                   </div>
                 )}

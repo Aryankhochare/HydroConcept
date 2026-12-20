@@ -191,4 +191,23 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(200, 255, 46, 0.35) rgba(255, 255, 255, 0.04);
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(200, 255, 46, 0.35);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(200, 255, 46, 0.6);
+  }
 }

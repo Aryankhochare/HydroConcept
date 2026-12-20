@@ -119,7 +119,7 @@ export default function FAQPage() {
           </section>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 custom-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
             {[
               { id: 'all', label: 'All Questions' },
               { id: 'ceramic', label: 'Ceramic Coatings' },

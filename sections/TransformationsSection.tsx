@@ -98,7 +98,7 @@ export default function TransformationsSection() {
         <span className="font-tech text-[10px] tracking-[0.4em] uppercase text-acid/50 block mb-3">
           Portfolio
         </span>
-        <h2 className="font-display text-4xl md:text-6xl lg:text-7xl font-black text-clinical tracking-tight">
+        <h2 className="font-display text-[28px] sm:text-5xl md:text-6xl lg:text-7xl font-black text-clinical tracking-tight leading-[1.02]">
           FEATURED
           <br />
           <span className="text-gradient">TRANSFORMATIONS</span>

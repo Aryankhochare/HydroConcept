@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import gsap from 'gsap';
 import {
@@ -74,30 +74,6 @@ const ALL_WHEEL_DESIGNS: WheelDesign[] = [
     targetObject: 'Obj_Rim_T0B',
     vehicleId: 'aventador',
   },
-  {
-    id: 'camry_duo',
-    name: 'Type A - Duo-Machined Sport',
-    targetObject: 'camry_duo',
-    vehicleId: 'camry',
-  },
-  {
-    id: 'camry_stealth',
-    name: 'Type B - Shadow Monoblock',
-    targetObject: 'camry_stealth',
-    vehicleId: 'camry',
-  },
-  {
-    id: 'fortuner_alloy',
-    name: 'Type A - Machined Alloy',
-    targetObject: 'fortuner_alloy',
-    vehicleId: 'fortuner',
-  },
-  {
-    id: 'fortuner_satin',
-    name: 'Type B - Offroad Satin',
-    targetObject: 'fortuner_satin',
-    vehicleId: 'fortuner',
-  },
 ];
 
 const WHEEL_COLORS: ColorOption[] = [
@@ -133,6 +109,38 @@ const CAMERA_PRESETS: CameraPreset[] = [
   { name: 'Rear Diffuser', pos: [24, 4.2, 0.5], target: [0, 2.8, 0] },
   { name: 'Aero Top', pos: [-2, 27, 4], target: [0, 2, 0] },
 ];
+
+// Scale camera position back cleanly on portrait viewports so the full vehicle fits horizontally
+function getResponsiveCameraPosition(
+  preset: CameraPreset,
+  width: number,
+  height: number
+): [number, number, number] {
+  const aspect = Math.max(0.35, width / Math.max(1, height));
+  if (aspect >= 1) {
+    return preset.pos;
+  }
+
+  // Portrait factor: pulls camera back inversely with aspect ratio so hFOV frames the whole car
+  const baseFactor = Math.min(2.35, Math.max(1.25, 1.08 / aspect));
+  // Detail views (front/rear/wheel) need a gentler pull-back; side profile needs slightly more
+  const isDetail =
+    preset.name === 'Front Detail' ||
+    preset.name === 'Rear Diffuser' ||
+    preset.name === 'Wheel Detail';
+  const factor = isDetail
+    ? Math.min(1.65, baseFactor * 0.72)
+    : preset.name === 'Side Profile'
+    ? Math.min(2.75, baseFactor * 1.18)
+    : baseFactor;
+
+  const [tx, ty, tz] = preset.target;
+  const dx = preset.pos[0] - tx;
+  const dy = preset.pos[1] - ty;
+  const dz = preset.pos[2] - tz;
+
+  return [tx + dx * factor, ty + dy * Math.min(factor, 1.6), tz + dz * factor];
+}
 
 interface CarConfiguratorStudioProps {
   onBookSpec?: (specDetails: string) => void;
@@ -175,20 +183,22 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
   const [loadingProgress, setLoadingProgress] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [isMobilePanelOpen, setIsMobilePanelOpen] = useState<boolean>(true);
+  const [isMobilePanelOpen, setIsMobilePanelOpen] = useState<boolean>(false);
 
-  // Close dropdown on click outside
+  // Close dropdown on click/tap outside
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
     };
     if (isDropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, [isDropdownOpen]);
 
@@ -229,10 +239,10 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
         dracoLoader.dispose();
         const model = gltf.scene;
 
-        // Auto-scale model to fit showroom floor
+        // Auto-scale and orient model to match studio camera presets (front facing -X)
+        model.rotation.y = vehicle.modelRotationY ?? 0;
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
 
         // Target length in studio world units
         const targetDim = vehicle.targetScale || 34.0;
@@ -240,7 +250,8 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
         const scale = targetDim / maxDim;
         model.scale.setScalar(scale);
 
-        // Recompute bounding box after scaling
+        // Recompute bounding box after scaling & rotation
+        model.updateMatrixWorld(true);
         const scaledBox = new THREE.Box3().setFromObject(model);
         const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
 
@@ -314,59 +325,6 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
                 mat.metalness = 0.88;
                 mat.needsUpdate = true;
                 return;
-              }
-
-              // Special handling for Fortuner to accurately separate rims from skidplate/roofrail and calipers
-              if (vehicle.id === 'fortuner') {
-                const isFortunerRim = [
-                  'polysurface25',
-                  'polysurface26',
-                  'polysurface27',
-                  'polysurface28',
-                  'polysurface29',
-                  'polysurface30',
-                  'polysurface31',
-                  'polysurface32',
-                  'polysurface33',
-                  'polysurface34',
-                  'polysurface35',
-                  'polysurface36',
-                ].some((p) => mesh.name.toLowerCase().includes(p));
-
-                if (isFortunerRim) {
-                  const rimMat = mat.clone();
-                  rimMat.name = 'Fortuner_Rim_Mat';
-                  rimMat.color.set(wheelColor);
-                  rimMat.roughness = selectedWheelDesign === 'fortuner_satin' ? 0.44 : 0.16;
-                  rimMat.metalness = selectedWheelDesign === 'fortuner_satin' ? 0.7 : 0.9;
-                  rimMat.needsUpdate = true;
-                  mesh.material = rimMat;
-                  if (!wheelMaterialsRef.current.includes(rimMat)) {
-                    wheelMaterialsRef.current.push(rimMat);
-                  }
-                  return;
-                }
-
-                const isFortunerCaliper = [
-                  'polysurface21',
-                  'polysurface22',
-                  'polysurface23',
-                  'polysurface24',
-                ].some((p) => mesh.name.toLowerCase().includes(p));
-
-                if (isFortunerCaliper) {
-                  const caliperMat = mat.clone();
-                  caliperMat.name = 'Fortuner_Caliper_Mat';
-                  caliperMat.color.set(caliperColor);
-                  caliperMat.roughness = 0.18;
-                  caliperMat.metalness = 0.55;
-                  caliperMat.needsUpdate = true;
-                  mesh.material = caliperMat;
-                  if (!caliperMaterialsRef.current.includes(caliperMat)) {
-                    caliperMaterialsRef.current.push(caliperMat);
-                  }
-                  return;
-                }
               }
 
               // 5. CHECK BODY PAINT (Exact name matching)
@@ -505,9 +463,9 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     rendererRef.current = renderer;
 
-    // 2. Scene
+    // 2. Scene (extended fog so portrait mobile distance never washes out the vehicle)
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x050505, 30, 100);
+    scene.fog = new THREE.Fog(0x050505, 90, 240);
     sceneRef.current = scene;
 
     // 3. Dedicated vehicleContainer to eliminate any possibility of duplicate cars
@@ -515,9 +473,12 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
     scene.add(vehicleContainer);
     vehicleContainerRef.current = vehicleContainer;
 
-    // 4. Camera with View Offset for desktop (moves car to the LEFT side)
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 140);
-    camera.position.set(-27, 5, 10);
+    // 4. Camera with responsive portrait FOV/distance & desktop View Offset
+    const aspect = width / Math.max(1, height);
+    const isPortrait = aspect < 1;
+    const camera = new THREE.PerspectiveCamera(isPortrait ? 52 : 45, aspect, 0.1, 300);
+    const initialPos = getResponsiveCameraPosition(CAMERA_PRESETS[0], width, height);
+    camera.position.set(initialPos[0], initialPos[1], initialPos[2]);
     if (width >= 1024) {
       camera.setViewOffset(width, height, 180, 0, width, height);
     }
@@ -533,24 +494,20 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
     controls.dampingFactor = 0.08;
     controls.rotateSpeed = 0.65;
     controls.minDistance = 14;
-    controls.maxDistance = 35;
+    controls.maxDistance = isPortrait ? 90 : 48;
     controls.minPolarAngle = 0.75;
     controls.maxPolarAngle = 1.58;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.6;
     controlsRef.current = controls;
 
-    // 6. HDRI Environment
-    new EXRLoader().load(
-      '/configurator/studio/studio_small_08_1k.exr',
-      (texture) => {
-        if (isDisposed) return;
-        texture.mapping = THREE.EquirectangularReflectionMapping;
-        scene.environment = texture;
-      },
-      undefined,
-      (err) => console.warn('EXR failed to load, falling back to ambient studio lights', err)
-    );
+    // 6. Procedural Studio Environment Reflections (no external EXR download / 404)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
+    pmremGenerator.dispose();
 
     // 7. Studio Showroom Stage Model
     const stageDracoLoader = new DRACOLoader();
@@ -638,7 +595,11 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
       if (!containerRef.current || !renderer || !camera) return;
       const w = containerRef.current.clientWidth;
       const h = containerRef.current.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      const nextAspect = w / Math.max(1, h);
+      const nextPortrait = nextAspect < 1;
+      camera.aspect = nextAspect;
+      camera.fov = nextPortrait ? 52 : 45;
+      controls.maxDistance = nextPortrait ? 90 : 48;
       if (w >= 1024) {
         camera.setViewOffset(w, h, 180, 0, w, h);
       } else {
@@ -653,6 +614,7 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
       isDisposed = true;
       window.removeEventListener('resize', handleResize);
       if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+      envRT.dispose();
       renderer.dispose();
       scene.clear();
     };
@@ -665,8 +627,6 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
     // Set default wheel design per car
     const defaultDesigns: Record<string, string> = {
       aventador: 'Obj_Rim_T0A',
-      camry: 'camry_duo',
-      fortuner: 'fortuner_alloy',
     };
     setSelectedWheelDesign(defaultDesigns[vehicle.id] || 'default');
 
@@ -747,40 +707,6 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
         mat.metalness = 0.85;
         mat.needsUpdate = true;
       });
-    } else if (currentVehicle.id === 'camry') {
-      wheelMaterialsRef.current.forEach((mat) => {
-        const matName = mat.name.toLowerCase();
-        if (matName === 'wheel_alloy') {
-          mat.color.set(wheelColor);
-          mat.roughness = 0.22;
-          mat.metalness = 0.82;
-          mat.needsUpdate = true;
-        } else if (matName === 'wheel_chrome') {
-          if (selectedWheelDesign === 'camry_stealth') {
-            mat.color.set(wheelColor);
-            mat.roughness = 0.25;
-            mat.metalness = 0.8;
-          } else {
-            // Dual-tone machined chrome lip
-            mat.color.set(0xecf0f2);
-            mat.roughness = 0.08;
-            mat.metalness = 0.96;
-          }
-          mat.needsUpdate = true;
-        }
-      });
-    } else if (currentVehicle.id === 'fortuner') {
-      wheelMaterialsRef.current.forEach((mat) => {
-        mat.color.set(wheelColor);
-        if (selectedWheelDesign === 'fortuner_satin') {
-          mat.roughness = 0.44;
-          mat.metalness = 0.7;
-        } else {
-          mat.roughness = 0.16;
-          mat.metalness = 0.9;
-        }
-        mat.needsUpdate = true;
-      });
     }
   }, [wheelColor, selectedWheelDesign, currentVehicle]);
 
@@ -802,17 +728,24 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
     }
   }, [autoRotate]);
 
-  // Smooth Camera Preset Transition
+  // Smooth Camera Preset Transition (responsive distance on portrait mobile)
   const applyCameraPreset = useCallback((preset: CameraPreset) => {
     if (!cameraRef.current || !controlsRef.current) return;
 
     setAutoRotate(false);
 
+    const w = containerRef.current?.clientWidth || window.innerWidth;
+    const h = containerRef.current?.clientHeight || window.innerHeight;
+    const [px, py, pz] = getResponsiveCameraPosition(preset, w, h);
+
+    gsap.killTweensOf(cameraRef.current.position);
+    gsap.killTweensOf(controlsRef.current.target);
+
     gsap.to(cameraRef.current.position, {
-      x: preset.pos[0],
-      y: preset.pos[1],
-      z: preset.pos[2],
-      duration: 1.2,
+      x: px,
+      y: py,
+      z: pz,
+      duration: 1.0,
       ease: 'power2.inOut',
       onUpdate: () => {
         cameraRef.current?.updateProjectionMatrix();
@@ -823,7 +756,7 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
       x: preset.target[0],
       y: preset.target[1],
       z: preset.target[2],
-      duration: 1.2,
+      duration: 1.0,
       ease: 'power2.inOut',
     });
   }, []);
@@ -888,7 +821,7 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
       {/* 3D WebGL Canvas */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing outline-none"
+        className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing outline-none touch-none"
       />
 
       {/* Loading Overlay */}
@@ -927,42 +860,62 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
       )}
 
       {/* Top Studio HUD */}
-      <div className="relative z-10 w-full px-4 md:px-8 py-2 sm:py-2.5 flex items-center justify-between pointer-events-none shrink-0">
+      <div className="relative z-20 w-full px-3 sm:px-4 md:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 pointer-events-none shrink-0">
         {/* Left Side: Car Badge Dropdown + Studio Controls Bar */}
-        <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto">
-          {/* Car Badge & Switcher Dropdown */}
-          <div className="relative" ref={dropdownRef}>
-            <button
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className={`group bg-void/85 hover:bg-void/95 backdrop-blur-xl border px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl flex items-center gap-2.5 sm:gap-3 shadow-2xl transition-all duration-300 text-left cursor-pointer ${
-                isDropdownOpen ? 'border-acid/80 shadow-neon-sm' : 'border-clinical/15 hover:border-acid/50'
-              }`}
-              title="Click to Switch Vehicle Model"
-            >
-              <div className="w-2.5 h-2.5 rounded-full bg-acid animate-pulse shadow-neon-sm" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-display text-xs font-bold tracking-[0.15em] text-clinical group-hover:text-acid transition-colors">
-                    {currentVehicle.name.toUpperCase()}
-                  </span>
-                  <span className="text-[10px] font-tech text-acid uppercase px-1.5 py-0.5 rounded bg-acid/10 border border-acid/20">
-                    {currentVehicle.category}
-                  </span>
-                </div>
-                <p className="font-tech text-[10px] text-clinical/50 tracking-wider flex items-center gap-1.5 mt-0.5">
-                  <span>{currentVehicle.subtitle}</span>
-                </p>
-              </div>
-              <ChevronDown
-                className={`w-4 h-4 text-acid ml-2 transition-transform duration-300 ${
-                  isDropdownOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
+        <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto min-w-0 flex-1 lg:flex-initial">
+          {/* Car Badge (Switcher dropdown only renders if more than 1 vehicle exists) */}
+          <div className="relative min-w-0 flex-1 sm:flex-initial" ref={dropdownRef}>
+            {VEHICLE_CATALOG.length > 1 ? (
+              <button
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className={`group w-full sm:w-auto bg-void/85 hover:bg-void/95 backdrop-blur-xl border px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl flex items-center gap-2 sm:gap-3 shadow-2xl transition-all duration-300 text-left cursor-pointer min-w-0 ${
+                  isDropdownOpen ? 'border-acid/80 shadow-neon-sm' : 'border-clinical/15 hover:border-acid/50'
                 }`}
-              />
-            </button>
+                title="Click to Switch Vehicle Model"
+                aria-expanded={isDropdownOpen}
+              >
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-acid animate-pulse shadow-neon-sm shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-display text-[11px] sm:text-xs font-bold tracking-[0.12em] sm:tracking-[0.15em] text-clinical group-hover:text-acid transition-colors truncate">
+                      {currentVehicle.name.toUpperCase()}
+                    </span>
+                    <span className="hidden sm:inline-block text-[10px] font-tech text-acid uppercase px-1.5 py-0.5 rounded bg-acid/10 border border-acid/20 shrink-0">
+                      {currentVehicle.category}
+                    </span>
+                  </div>
+                  <p className="font-tech text-[10px] text-clinical/50 tracking-wider mt-0.5 truncate">
+                    {currentVehicle.subtitle}
+                  </p>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 text-acid shrink-0 ml-1 transition-transform duration-300 ${
+                    isDropdownOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
+                  }`}
+                />
+              </button>
+            ) : (
+              <div className="w-full sm:w-auto bg-void/85 backdrop-blur-xl border border-clinical/15 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl flex items-center gap-2 sm:gap-3 shadow-2xl min-w-0">
+                <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-acid animate-pulse shadow-neon-sm shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-display text-[11px] sm:text-xs font-bold tracking-[0.12em] sm:tracking-[0.15em] text-clinical truncate">
+                      {currentVehicle.name.toUpperCase()}
+                    </span>
+                    <span className="hidden sm:inline-block text-[10px] font-tech text-acid uppercase px-1.5 py-0.5 rounded bg-acid/10 border border-acid/20 shrink-0">
+                      {currentVehicle.category}
+                    </span>
+                  </div>
+                  <p className="font-tech text-[10px] text-clinical/50 tracking-wider mt-0.5 truncate">
+                    {currentVehicle.subtitle}
+                  </p>
+                </div>
+              </div>
+            )}
 
-            {/* DROPDOWN MENU - SAME UI AS MAIN CARD */}
-            {isDropdownOpen && (
-              <div className="absolute top-full left-0 mt-2 z-50 flex flex-col gap-2 min-w-[340px] p-2 bg-void/95 backdrop-blur-2xl border border-clinical/20 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
+            {/* DROPDOWN MENU - only when multiple vehicles exist */}
+            {VEHICLE_CATALOG.length > 1 && isDropdownOpen && (
+              <div className="absolute top-full left-0 mt-2 z-50 flex flex-col gap-2 w-[min(340px,calc(100vw-1.5rem))] p-2 bg-void/95 backdrop-blur-2xl border border-clinical/20 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="px-3 py-1 text-[10px] font-tech tracking-wider text-clinical/40 uppercase">
                   Select Vehicle ({VEHICLE_CATALOG.length} Models)
                 </div>
@@ -1056,13 +1009,15 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
           </div>
         </div>
 
-        {/* Mobile-Only Customize Toggle (only visible on mobile screens where right panel is closed) */}
-        <div className="lg:hidden pointer-events-auto flex items-center gap-2">
+        {/* Mobile/Tablet Customize Toggle */}
+        <div className="lg:hidden pointer-events-auto flex items-center gap-2 shrink-0">
           <button
             onClick={() => setIsMobilePanelOpen(!isMobilePanelOpen)}
-            className="px-3 py-2 rounded-xl border border-acid/50 bg-void/90 text-acid text-xs font-tech tracking-wider uppercase flex items-center gap-1.5 backdrop-blur-xl shadow-neon-sm cursor-pointer"
+            aria-expanded={isMobilePanelOpen}
+            aria-label={isMobilePanelOpen ? 'Close customization panel' : 'Open customization panel'}
+            className="px-2.5 sm:px-3 py-2 rounded-xl border border-acid/50 bg-void/90 text-acid text-[11px] sm:text-xs font-tech tracking-wider uppercase flex items-center gap-1.5 backdrop-blur-xl shadow-neon-sm cursor-pointer whitespace-nowrap"
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Sliders className="w-3.5 h-3.5 shrink-0" />
             <span>Customize</span>
           </button>
         </div>
@@ -1070,8 +1025,43 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
 
       {/* Main Studio Viewport (Center) */}
       <div className="flex-1 relative pointer-events-none">
-        {/* Camera Angles Bar (Bottom-Left) */}
-        <div className="absolute bottom-6 left-6 md:left-12 z-10 pointer-events-auto flex items-center gap-1.5 p-1.5 bg-void/80 backdrop-blur-xl border border-clinical/15 rounded-xl shadow-2xl overflow-x-auto max-w-[calc(100vw-3rem)]">
+        {/* Mobile-Only Quick Studio Utilities (Orbit / Reset / Fullscreen) */}
+        {!isMobilePanelOpen && (
+          <div className="sm:hidden absolute top-2 right-3 z-10 pointer-events-auto flex flex-col gap-1.5 p-1 bg-void/85 backdrop-blur-xl border border-clinical/15 rounded-xl shadow-lg">
+            <button
+              onClick={() => setAutoRotate(!autoRotate)}
+              aria-label="Toggle auto rotation"
+              className={`p-2 rounded-lg border transition-all duration-300 cursor-pointer ${
+                autoRotate
+                  ? 'border-acid/60 bg-acid/15 text-acid'
+                  : 'border-transparent text-clinical/60 hover:text-clinical'
+              }`}
+            >
+              <Compass className={`w-4 h-4 ${autoRotate ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              onClick={handleReset}
+              aria-label="Reset view and specification"
+              className="p-2 rounded-lg border border-transparent text-clinical/60 hover:text-clinical transition-all duration-300 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={toggleFullscreen}
+              aria-label="Toggle fullscreen"
+              className="p-2 rounded-lg border border-transparent text-clinical/60 hover:text-clinical transition-all duration-300 cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
+        )}
+
+        {/* Camera Angles Bar (Bottom-Left; hidden on mobile while customization sheet is open) */}
+        <div
+          className={`absolute bottom-4 sm:bottom-6 left-3 right-3 sm:left-6 sm:right-auto md:left-12 z-10 pointer-events-auto flex items-center gap-1.5 p-1.5 bg-void/85 backdrop-blur-xl border border-clinical/15 rounded-xl shadow-2xl overflow-x-auto scrollbar-none sm:max-w-[calc(100vw-3rem)] transition-opacity duration-200 ${
+            isMobilePanelOpen ? 'opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto' : 'opacity-100'
+          }`}
+        >
           <div className="px-2 py-1 flex items-center gap-1.5 text-clinical/40 border-r border-clinical/10 mr-1 shrink-0">
             <Camera className="w-3 h-3 text-acid" />
             <span className="font-tech text-[10px] uppercase tracking-wider hidden sm:inline">Angles</span>
@@ -1080,7 +1070,7 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
             <button
               key={preset.name}
               onClick={() => applyCameraPreset(preset)}
-              className="px-2.5 py-1.5 rounded-lg font-tech text-xs tracking-wider text-clinical/70 hover:text-acid hover:bg-tech/60 transition-all duration-300 whitespace-nowrap"
+              className="px-2.5 py-1.5 rounded-lg font-tech text-[11px] sm:text-xs tracking-wider text-clinical/70 hover:text-acid hover:bg-tech/60 transition-all duration-300 whitespace-nowrap shrink-0"
             >
               {preset.name}
             </button>
@@ -1110,27 +1100,30 @@ export default function CarConfiguratorStudio({ onBookSpec }: CarConfiguratorStu
         </div>
       </div>
 
-      {/* Right Studio Customization Panel - Strictly fits on screen with zero page scroll */}
+      {/* Customization Panel: Bottom sheet inside <main> on mobile/tablet; floating right panel on desktop */}
       <div
-        className={`fixed lg:absolute top-2 sm:top-3 right-2 sm:right-4 lg:right-6 z-20 w-[calc(100vw-1rem)] sm:w-[22rem] lg:w-[23rem] max-h-[calc(100%-1rem)] sm:max-h-[calc(100%-1.5rem)] bg-void/90 lg:bg-void/85 backdrop-blur-2xl border border-clinical/15 rounded-2xl shadow-2xl p-3.5 sm:p-4 transition-all duration-300 flex flex-col ${
+        className={`absolute inset-x-2 bottom-2 lg:inset-x-auto lg:bottom-auto lg:top-3 lg:right-6 z-30 w-auto lg:w-[23rem] max-h-[58dvh] sm:max-h-[55dvh] lg:max-h-[calc(100%-1.5rem)] bg-void/95 lg:bg-void/85 backdrop-blur-2xl border border-clinical/15 rounded-2xl shadow-2xl p-3.5 sm:p-4 transition-all duration-300 flex flex-col ${
           isMobilePanelOpen
             ? 'translate-y-0 opacity-100 pointer-events-auto'
-            : 'translate-y-full lg:translate-y-0 opacity-0 lg:opacity-100 pointer-events-none lg:pointer-events-auto'
+            : 'translate-y-[calc(100%+1rem)] lg:translate-y-0 opacity-0 lg:opacity-100 pointer-events-none lg:pointer-events-auto'
         }`}
       >
+        {/* Mobile grab handle */}
+        <div className="lg:hidden w-10 h-1 rounded-full bg-clinical/20 mx-auto mb-2 shrink-0" aria-hidden="true" />
         {/* Panel Header */}
         <div className="flex items-center justify-between pb-2 border-b border-clinical/10 shrink-0">
-          <div>
-            <h3 className="font-display text-xs sm:text-sm font-bold text-clinical tracking-wider uppercase">
+          <div className="min-w-0 pr-2">
+            <h3 className="font-display text-xs sm:text-sm font-bold text-clinical tracking-wider uppercase truncate">
               Hydro Specification Studio
             </h3>
-            <p className="font-tech text-[10px] text-clinical/50 tracking-wider">
-              Bespoke Ceramic Coating & Paint Detailing
+            <p className="font-tech text-[10px] text-clinical/50 tracking-wider truncate">
+              Bespoke Ceramic Coating &amp; Paint Detailing
             </p>
           </div>
           <button
             onClick={() => setIsMobilePanelOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-clinical/50 hover:text-clinical hover:bg-clinical/10"
+            aria-label="Close customization panel"
+            className="lg:hidden p-2 rounded-lg text-clinical/70 hover:text-acid hover:bg-clinical/10 shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
